@@ -30,9 +30,17 @@ Gere a chave no painel do cliente da API (menu Chaves). Use uma chave de teste e
 2. Troque `isAdmin()` em `app/api/beneficios/uso/route.ts` pela sua checagem de administrador.
 3. Nunca coloque a chave no código, no repositório ou no navegador.
 
-### Com um agente de IA
+### Com um agente de IA (skill)
 
-Entregue ao seu agente (Cursor, Claude Code, Codex, Lovable, Bolt, v0) o guia [llms.txt](https://app.vantuni.com.br/api-beneficios/llms.txt) e a [especificação OpenAPI](https://app.vantuni.com.br/api/v1/partner/openapi.json). O painel do cliente tem um prompt pronto para cada agente.
+A pasta `skills/vantuni-api-beneficios/` é uma [Agent Skill](https://agentskills.io) (padrão aberto `SKILL.md`) com as regras, o contrato resumido, os passos e o checklist da integração. Na pasta do seu projeto, rode:
+
+```bash
+npx skills add geelio/vantuni-api-beneficios-exemplo
+```
+
+Funciona no Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI e outros. Depois peça ao agente: "Integre os benefícios da Vantuni no meu app usando a skill vantuni-api-beneficios." A chave fica em `VANTUNI_PARTNER_KEY` no servidor, nunca no chat.
+
+Em Lovable, Bolt ou v0, use o prompt pronto do painel do cliente (Integrar com IA). Guias para agentes: [llms.txt](https://app.vantuni.com.br/api-beneficios/llms.txt) e [especificação OpenAPI](https://app.vantuni.com.br/api/v1/partner/openapi.json).
 
 ## English
 
@@ -44,6 +52,8 @@ Minimal Next.js (App Router) project that integrates the [Vantuni Benefits API](
 - `components/benefit-card.tsx`: offer card with the direct-partner seal, coupon and the signed `url` exactly as returned.
 
 Run it with `cp .env.example .env.local`, `npm install` and `npm run dev`, then open `http://localhost:3000/beneficios`. Use a test key while developing; calls count toward the account quota and limits like any other.
+
+AI agents: this repository ships an [Agent Skill](https://agentskills.io) in `skills/vantuni-api-beneficios/`. Install it in your project with `npx skills add geelio/vantuni-api-beneficios-exemplo` (Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and others), then ask your agent to integrate Vantuni benefits using the `vantuni-api-beneficios` skill.
 
 Key rules: keep the key on the server only, use an HMAC `subject` (never personal data), hand over the signed `url` unchanged, search with `q` against the API (not only the loaded page) and honour `429` + `Retry-After`. Full guide for AI agents: [llms.txt](https://app.vantuni.com.br/api-beneficios/llms.txt) · [OpenAPI](https://app.vantuni.com.br/api/v1/partner/openapi.json).
 
