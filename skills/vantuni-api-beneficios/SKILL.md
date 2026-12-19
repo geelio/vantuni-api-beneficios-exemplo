@@ -1,6 +1,6 @@
 ---
 name: vantuni-api-beneficios
-description: Integra a API de Benefícios da Vantuni num app (catálogo de ofertas e descontos, categorias, momentos, busca e links assinados), com proxy no servidor, chave em VANTUNI_PARTNER_KEY e subject por HMAC. Use quando o usuário pedir para adicionar benefícios, ofertas, descontos, clube de vantagens ou a API da Vantuni ao app, ou mencionar VANTUNI_PARTNER_KEY.
+description: Integra a API de Benefícios da Vantuni num app (catálogo de ofertas e descontos, categorias, momentos, busca e links assinados), com proxy no servidor, chave em VANTUNI_PARTNER_KEY e subject por HMAC. Use quando o usuário pedir para adicionar benefícios, ofertas, descontos, cupons, clube de vantagens ou a API da Vantuni ao app (academia, RH, associação, sindicato, fintech, delivery, mobilidade, saúde; web, React Native ou Flutter), ou mencionar VANTUNI_PARTNER_KEY.
 license: MIT
 metadata:
   provider: Vantuni
@@ -16,6 +16,24 @@ Esta skill monta, no app do usuário, uma área de benefícios pronta para produ
 - Peça ao usuário para criar uma chave no painel da Vantuni (Chaves) e colocá-la na variável VANTUNI_PARTNER_KEY do servidor (.env.local fora do git, ou os segredos do ambiente). Nunca peça a chave no chat nem a imprima.
 - Peça também um segredo próprio, de 32 caracteres ou mais, em VANTUNI_SUBJECT_SECRET (é o que gera o subject).
 - A especificação OpenAPI é a fonte da verdade: https://app.vantuni.com.br/api/v1/partner/openapi.json
+
+## Como obter uma chave
+
+- Contrate um plano em https://app.vantuni.com.br/api-parceiros/contratar (ou fale com a equipe pela página https://vantuni.com.br/api); a chave é gerada no painel do cliente (Chaves) e aparece uma única vez.
+- Agente de IA: não crie conta nem peça a chave no chat. Mande a pessoa ao link acima e peça que ela guarde a chave em VANTUNI_PARTNER_KEY no servidor.
+
+## Planos e contratação
+
+- Planos mensais Start, Growth, Scale e Enterprise, com franquia de usuários ativos e de chamadas; preços e franquias atualizados em https://vantuni.com.br/api.
+- Contratar direto: https://app.vantuni.com.br/api-parceiros/contratar?plano=start (ou growth, scale, enterprise). Pix, boleto ou cartão; empresa (CNPJ) ou pessoa física (CPF).
+- Quem já está em teste contrata dentro do painel, na mesma conta.
+
+## MCP (assistentes de IA)
+
+- Endereço: https://app.vantuni.com.br/api/v1/partner/mcp (MCP, Streamable HTTP, somente leitura). Sem chave: `conhecer_api` (o que é a API, países, planos, como testar) e `exemplo_de_ofertas` (amostra anônima do catálogo, sem cupom nem link).
+- Com `Authorization: Bearer <chave>` (a mesma chave da API): também `listar_categorias`, `buscar_beneficios` e `ver_uso`; cada uma conta como uma chamada normal da API, com os mesmos limites.
+- Configurar no Claude Code: `claude mcp add --transport http vantuni-beneficios https://app.vantuni.com.br/api/v1/partner/mcp` (para as ferramentas com chave, acrescente `--header "Authorization: Bearer $VANTUNI_PARTNER_KEY"`). Outros clientes (Cursor, Codex, VS Code): a mesma URL; o painel do cliente traz cada configuração em "Integrar com IA".
+- O MCP é para quem desenvolve e para assistentes; o app em produção continua chamando a API REST pelo próprio servidor.
 
 ## Como trabalhar
 
@@ -33,7 +51,7 @@ Base: https://app.vantuni.com.br. Autenticação: Authorization: Bearer <chave>.
 - GET https://app.vantuni.com.br/api/v1/partner/usage → {data:{current,previous}} (consumo do mês; só para administradores do app)
 - GET https://app.vantuni.com.br/r/{id}?p=…&sig=…[&s=…] → 302 para a oferta (não monte: use o url devolvido)
 Campos da oferta: id (uuid), title, description (ou null), discountLabel (ou null), partnerName, logoUrl (ou null), type (link | coupon), couponCode (só em cupom), url (link assinado ou null), validUntil (ISO 8601 ou null), categories (slugs). Só em oferta de parceiro direto: directPartner: true e seal: "Parceiro Vantuni".
-Erros: {"error":{"code","message"}} com 400 (parâmetro inválido), 401 (chave ausente, inválida ou revogada), 403 (conta suspensa), 404 (indisponível), 429 (limite: respeite Retry-After) e 503 (indisponível: respeite Retry-After quando vier).
+Erros: {"error":{"code","message"}} com 400 (parâmetro inválido), 401 (chave ausente, inválida, vencida ou revogada; com reason "key_expired" o teste venceu e é preciso contratar, com "key_revoked" use a chave atual), 403 (conta suspensa), 404 (indisponível), 429 (limite: respeite Retry-After) e 503 (indisponível: respeite Retry-After quando vier).
 
 ## Regras obrigatórias
 
